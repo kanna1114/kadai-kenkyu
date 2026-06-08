@@ -7,11 +7,73 @@
     <script src="components/loader.js"></script>
     <link rel="stylesheet" href="components/loader.css">
     <link rel="stylesheet" href="css/style.css">
+
     <script>
+      var GAS_URL = "https://script.google.com/macros/s/AKfycbxrOmiE482TAJW7CJLruO99xspfOdb1V10-HVHx2vuY3Js6QiAK9U35c_nowOyWLl9e/exec";
+      var selectedCourse = "";
+
+      function selectCourse(course) {
+        selectedCourse = course;
+        document.getElementById("selectedCourse").innerText = course;
+        document.getElementById("dayButtons").style.display = "block";
+        document.getElementById("timetable").innerHTML = "曜日を選んでください";
+      }
+
+      function loadDay(day) {
+        if (!selectedCourse) {
+          alert("先にコースを選んでください！");
+          return;
+        }
+        var url = GAS_URL + "?day=" + encodeURIComponent(day);
+        fetch(url)
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            var html = "";
+            data.forEach(function(item) {
+              if (item.course === selectedCourse || item.course === "全員") {
+                html += "<p style='text-align:center'>"
+                  + item.period + "限目："
+                  + item.subject
+                  + "　持ち物：" + item.items
+                  + "</p>";
+              }
+            });
+            if (html === "") {
+              html = "<p style='text-align:center'>該当する授業がありません</p>";
+            }
+            document.getElementById("timetable").innerHTML = html;
+          })
+          .catch(function(err) {
+            alert("エラー: " + err);
+          });
+      }
     </script>
 </head>
 <body>
-	<br />
-    This is a template for Monaca app.
+    <h2 style="text-align:center;">時間割アプリ</h2>
+
+    <p style="text-align:center;">コースを選んでください</p>
+    <div style="text-align:center; margin: 10px;">
+        <button onclick="selectCourse('倫理コース')">倫理</button>
+        <button onclick="selectCourse('フードデザインコース')">フード</button>
+        <button onclick="selectCourse('製図コース')">製図</button>
+        <button onclick="selectCourse('簿記コース')">簿記</button>
+        <button onclick="selectCourse('進学1')">進学1</button>
+    </div>
+
+    <p style="text-align:center;">選択中：<strong id="selectedCourse">未選択</strong></p>
+
+    <div id="dayButtons" style="text-align:center; margin:10px; display:none;">
+        <button onclick="loadDay('月曜日')">月</button>
+        <button onclick="loadDay('火曜日')">火</button>
+        <button onclick="loadDay('水曜日')">水</button>
+        <button onclick="loadDay('木曜日')">木</button>
+        <button onclick="loadDay('金曜日')">金</button>
+        <button onclick="loadDay('毎日共通')">毎日</button>
+    </div>
+
+    <div id="timetable" style="margin-top:20px; text-align:center;">
+        まずコースを選んでください
+    </div>
 </body>
 </html>
