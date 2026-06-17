@@ -11,13 +11,39 @@
     <script>
       var GAS_URL = "https://script.google.com/macros/s/AKfycbxrOmiE482TAJW7CJLruO99xspfOdb1V10-HVHx2vuY3Js6QiAK9U35c_nowOyWLl9e/exec";
       var selectedCourse = "";
+      function loadCommon() {
+  var url = GAS_URL + "?day=" + encodeURIComponent("毎日共通");
+  fetch(url)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var html = "";
+      data.forEach(function(item) {
+        html += "<p style='text-align:center'>"
+          + item.subject
+          + "　持ち物：" + item.items
+          + "</p>";
+      });
+      document.getElementById("common").innerHTML = html;
+    });
+}
 
+loadCommon();
       function selectCourse(course) {
         selectedCourse = course;
         document.getElementById("selectedCourse").innerText = course;
+        document.getElementById("courseButtons").style.display = "none";
         document.getElementById("dayButtons").style.display = "block";
         document.getElementById("timetable").innerHTML = "曜日を選んでください";
+        document.getElementById("backButton").style.display = "block";
       }
+      function backToCourse() {
+  selectedCourse = "";
+  document.getElementById("selectedCourse").innerText = "未選択";
+  document.getElementById("courseButtons").style.display = "block";
+  document.getElementById("dayButtons").style.display = "none";
+  document.getElementById("backButton").style.display = "none";
+  document.getElementById("timetable").innerHTML = "";
+}
 
       function loadDay(day) {
         if (!selectedCourse) {
@@ -47,21 +73,27 @@
             alert("エラー: " + err);
           });
       }
+
     </script>
 </head>
 <body>
     <h2 style="text-align:center;">時間割アプリ</h2>
-
+    <div id="common" style="background-color:#f0f0f0; padding:10px; margin:10px; border-radius:8px; text-align:center;">
+    <p>読み込み中...</p>
+</div>
     <p style="text-align:center;">コースを選んでください</p>
-    <div style="text-align:center; margin: 10px;">
-        <button onclick="selectCourse('倫理コース')">倫理</button>
-        <button onclick="selectCourse('フードデザインコース')">フード</button>
-        <button onclick="selectCourse('製図コース')">製図</button>
-        <button onclick="selectCourse('簿記コース')">簿記</button>
-        <button onclick="selectCourse('進学1')">進学1</button>
-    </div>
+<div id="courseButtons" style="margin: 10px 20px;">
+    <button onclick="selectCourse('倫理コース')" style="display:block; width:100%; padding:15px; margin-bottom:8px; font-size:16px; border:none; border-radius:8px; background-color:#4CAF50; color:white;">倫理コース</button>
+    <button onclick="selectCourse('フードデザインコース')" style="display:block; width:100%; padding:15px; margin-bottom:8px; font-size:16px; border:none; border-radius:8px; background-color:#2196F3; color:white;">フードデザインコース</button>
+    <button onclick="selectCourse('製図コース')" style="display:block; width:100%; padding:15px; margin-bottom:8px; font-size:16px; border:none; border-radius:8px; background-color:#FF9800; color:white;">製図コース</button>
+    <button onclick="selectCourse('簿記コース')" style="display:block; width:100%; padding:15px; margin-bottom:8px; font-size:16px; border:none; border-radius:8px; background-color:#9C27B0; color:white;">簿記コース</button>
+    <button onclick="selectCourse('進学1')" style="display:block; width:100%; padding:15px; margin-bottom:8px; font-size:16px; border:none; border-radius:8px; background-color:#F44336; color:white;">進学</button>
+</div>
 
     <p style="text-align:center;">選択中：<strong id="selectedCourse">未選択</strong></p>
+<div style="text-align:center; margin-bottom:10px;">
+    <button onclick="backToCourse()" id="backButton" style="display:none; padding:8px 20px; font-size:14px; border:none; border-radius:8px; background-color:#607D8B; color:white;">コース選択に戻る</button>
+</div>
 
     <div id="dayButtons" style="text-align:center; margin:10px; display:none;">
         <button onclick="loadDay('月曜日')">月</button>
